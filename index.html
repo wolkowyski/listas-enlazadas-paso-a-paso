@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- Listas enlazadas, paso a paso. Autor: WOLKOWYSKI, Braian Leonel. Licencia MIT. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="WOLKOWYSKI, Braian Leonel">
+<meta name="description" content="Simulador interactivo de listas enlazadas simples, dobles y circulares, paso a paso. Creado por WOLKOWYSKI, Braian Leonel.">
+<title>Listas enlazadas paso a paso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="strip">
+  <div>
+    <h1>Listas enlazadas, paso a paso</h1>
+    <p>Inserción y eliminación en listas simples, dobles y circulares. Elegí un algoritmo, cargá una lista y avanzá con <b>Siguiente</b> o con la flecha <b>→</b> del teclado. Lo que cambia en cada paso se marca en amarillo. Cada puntero es un hilo del ovillo: azul para <b>prox</b>, rosa para <b>ant</b>.</p>
+    <p class="autor">Creado por <b>WOLKOWYSKI, Braian Leonel</b></p>
+  </div>
+  <svg class="hero" viewBox="0 0 330 138" aria-hidden="true">
+    <path d="M150,112 C190,70 214,128 248,98 S300,62 326,80" fill="none" stroke="#2856d6" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#fff" stroke="#2b1d16" stroke-width="1.6"><rect x="186" y="86" width="34" height="18" rx="3"/><rect x="236" y="91" width="34" height="18" rx="3"/><rect x="286" y="66" width="34" height="18" rx="3"/></g>
+    <g stroke="#2b1d16" stroke-width="1.6"><path d="M209,86v18M259,91v18M309,66v18"/></g>
+    <g fill="#2856d6"><circle cx="214" cy="95" r="2.6"/><circle cx="264" cy="100" r="2.6"/><circle cx="314" cy="75" r="2.6"/></g>
+    <circle cx="146" cy="116" r="19" fill="#2856d6"/>
+    <g fill="none" stroke="#86a2ff" stroke-width="2"><path d="M131,108 C140,100 154,102 161,112"/><path d="M129,118 C140,110 156,113 163,123"/><path d="M136,131 C146,120 156,120 160,104"/></g>
+    <path d="M30,122 C2,118 4,84 22,78" fill="none" stroke="#2b1d16" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="62" cy="108" rx="40" ry="28" fill="#2b1d16"/>
+    <ellipse cx="108" cy="126" rx="15" ry="7" fill="#2b1d16"/>
+    <ellipse cx="44" cy="132" rx="14" ry="6" fill="#2b1d16"/>
+    <path d="M44,50 L48,20 L64,38 Z M80,38 L96,20 L100,50 Z" fill="#2b1d16"/>
+    <path d="M50,40 L51,28 L59,37 Z M85,37 L93,28 L94,40 Z" fill="#ff7fab"/>
+    <circle cx="72" cy="60" r="28" fill="#2b1d16"/>
+    <ellipse cx="61" cy="57" rx="6" ry="7" fill="#ffe066"/><ellipse cx="83" cy="57" rx="6" ry="7" fill="#ffe066"/>
+    <ellipse cx="62" cy="57" rx="1.8" ry="5.5" fill="#2b1d16"/><ellipse cx="84" cy="57" rx="1.8" ry="5.5" fill="#2b1d16"/>
+    <path d="M69,67 L75,67 L72,71 Z" fill="#ff7fab"/>
+    <g stroke="#fff3ea" stroke-width="1.2" stroke-linecap="round" opacity=".8"><path d="M58,70 L38,66M58,73 L38,76M86,70 L106,66M86,73 L106,76"/></g>
+  </svg>
+</header>
+<nav class="tabs" id="tabs" aria-label="Algoritmos"></nav>
+<main class="app">
+  <aside class="codecol">
+    <div class="boxhead"><span id="algoName">Código</span><small>✎ = línea corregida o agregada</small></div>
+    <details class="def" id="defbox"><summary>Definición en el ambiente (el registro del nodo)</summary><div class="code" id="defcode"></div></details>
+    <div class="code" id="code"></div>
+    <div class="notes" id="notes"></div>
+  </aside>
+  <div class="maincol">
+    <div class="setup">
+      <label class="field">Lista inicial (separada por comas)<input id="list" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span id="valLabel">Valor</span><input id="val" type="number" inputmode="numeric"></label>
+      <div class="presets" id="presets"></div>
+    </div>
+    <p class="warn" id="warn"></p>
+    <div class="viewport scroll" id="vp"><svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de nodos y punteros"></svg></div>
+    <div class="trav" id="trav"></div>
+    <div class="transport">
+      <button class="btn" id="bFirst" title="Volver al inicio (Inicio)" aria-label="Volver al inicio">⏮</button>
+      <button class="btn" id="bPrev" title="Paso anterior (←)">◀ Anterior</button>
+      <button class="btn pri" id="bNext" title="Paso siguiente (→)">Siguiente <svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.5" ry="4.6"/><circle cx="5.2" cy="10.4" r="2.3"/><circle cx="9.3" cy="6.6" r="2.3"/><circle cx="14.7" cy="6.6" r="2.3"/><circle cx="18.8" cy="10.4" r="2.3"/></svg></button>
+      <button class="btn" id="bPlay" title="Reproducir automáticamente (espacio)">Reproducir</button>
+      <input type="range" id="scrub" min="0" max="1" value="0" aria-label="Ir a un paso">
+      <span class="count" id="count">0 / 0</span>
+      <select id="speed" aria-label="Velocidad"><option value="1900">Lento</option><option value="1150" selected>Normal</option><option value="550">Rápido</option></select>
+    </div>
+    <div class="legend">
+      <span><i class="lg"></i>hilo prox</span><span id="lgAnt"><i class="lg a"></i>hilo ant</span>
+      <span><i class="lp e">prim</i>puntero externo de la lista</span>
+      <span><i class="lp c">p</i>puntero auxiliar (el gatito que recorre)</span><span><i class="lp" style="background:var(--sink);border-color:var(--ink);color:#2b1d16">nil</i>la caja vacía</span>
+      <span><i class="lh"></i>cambió en este paso</span>
+      <span><i class="lg d"></i>memoria liberada / colgante</span>
+    </div>
+    <div class="panel">
+      <div class="explain" id="explain"></div>
+      <div class="predict" id="predict"></div>
+    </div>
+    <div class="panel vars"><div class="boxhead">Variables <small>direcciones de memoria inventadas</small></div><table id="vars"></table></div>
+  </div>
+</main>
+<p class="foot">© 2026 <b>WOLKOWYSKI, Braian Leonel</b> · Licencia MIT. Hecho con cariño de gato. Código abierto: <a href="https://github.com/wolkowyski/listas-enlazadas-paso-a-paso">github.com/wolkowyski/listas-enlazadas-paso-a-paso</a>. El pseudocódigo es el del apunte, con la notación unificada a <code>*p.campo</code>, el campo <code>dato</code> y la variable <code>valor</code> en todos los procedimientos. Las líneas con ✎ corrigen errores que hacían fallar el algoritmo; el detalle está debajo del código.</p>
+
+<!-- Orden de carga: motor -> algoritmos -> diagrama -> interfaz (la interfaz arranca todo). -->
+<script src="js/motor.js"></script>
+<script src="js/algoritmos/insercion-simple.js"></script>
+<script src="js/algoritmos/eliminacion-simple.js"></script>
+<script src="js/algoritmos/insercion-doble.js"></script>
+<script src="js/algoritmos/eliminacion-doble.js"></script>
+<script src="js/algoritmos/insercion-circular.js"></script>
+<script src="js/algoritmos/eliminacion-circular.js"></script>
+<script src="js/diagrama.js"></script>
+<script src="js/interfaz.js"></script>
+</body>
+</html>
