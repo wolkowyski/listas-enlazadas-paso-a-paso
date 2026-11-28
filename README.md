@@ -1,5 +1,9 @@
 # Listas enlazadas, paso a paso 🐾
 
+[![Pruebas](https://github.com/wolkowyski/listas-enlazadas-paso-a-paso/actions/workflows/pruebas.yml/badge.svg)](https://github.com/wolkowyski/listas-enlazadas-paso-a-paso/actions/workflows/pruebas.yml)
+[![Demo](https://img.shields.io/badge/demo-online-ff69b4)](https://wolkowyski.github.io/listas-enlazadas-paso-a-paso/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Autor:** WOLKOWYSKI, Braian Leonel ([@wolkowyski](https://github.com/wolkowyski))
 
 Simulador interactivo para aprender **inserción y eliminación en listas enlazadas** (simples, dobles y circulares) mirando el pseudocódigo línea por línea mientras se animan los nodos y los punteros.
@@ -23,7 +27,7 @@ Pensado para **Algoritmos y Estructuras de Datos** (1er año de Ingeniería en S
 
 ## Cómo usarlo
 
-**Online:** si el repo tiene GitHub Pages activado, se abre directo desde la página del proyecto.
+**Online:** [wolkowyski.github.io/listas-enlazadas-paso-a-paso](https://wolkowyski.github.io/listas-enlazadas-paso-a-paso/), sin instalar nada.
 
 **En tu compu:** descargá el repo (botón verde *Code → Download ZIP* o `git clone`) y abrí `index.html` con doble clic. No hace falta instalar nada ni levantar un servidor. Sin internet funciona igual; solo cambia la tipografía.
 
@@ -80,7 +84,7 @@ Los punteros se representan así: `null` es `nil`, `undefined` es basura sin ini
 node test/probar-algoritmos.js
 ```
 
-Corre todos los casos de ejemplo y cientos de listas al azar por algoritmo. Compara el resultado con lo esperado: la lista ordenada con el valor insertado, o sin el valor eliminado. En la lista doble también verifica el recorrido hacia atrás, y en la circular que el último vuelva a `prim`.
+Corre todos los casos de ejemplo y 400 listas al azar por algoritmo. GitHub Actions las corre en cada push. Compara el resultado con lo esperado: la lista ordenada con el valor insertado, o sin el valor eliminado. En la lista doble también verifica el recorrido hacia atrás, y en la circular que el último vuelva a `prim`.
 
 ## Sobre el pseudocódigo
 
@@ -102,3 +106,7 @@ Issues y pull requests son bienvenidos: más algoritmos (lista con cabecera, pil
 Creado por **WOLKOWYSKI, Braian Leonel**.
 
 [MIT](LICENSE): se puede usar, copiar, modificar y compartir libremente, siempre que se mantenga el aviso de copyright con el nombre del autor.
+
+---
+
+Parte del portafolio de [Braian Wolkowyski](https://github.com/wolkowyski).
