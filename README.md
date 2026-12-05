@@ -29,7 +29,11 @@ Pensado para **Algoritmos y Estructuras de Datos** (1er año de Ingeniería en S
 
 **Online:** [wolkowyski.github.io/listas-enlazadas-paso-a-paso](https://wolkowyski.github.io/listas-enlazadas-paso-a-paso/), sin instalar nada.
 
-**En tu compu:** descargá el repo (botón verde *Code → Download ZIP* o `git clone`) y abrí `index.html` con doble clic. No hace falta instalar nada ni levantar un servidor. Sin internet funciona igual; solo cambia la tipografía.
+**En tu compu:** bajá `listas-enlazadas-paso-a-paso.zip` de la [última release](https://github.com/wolkowyski/listas-enlazadas-paso-a-paso/releases/latest), descomprimilo y abrí `index.html` con doble clic. No hace falta instalar nada ni levantar un servidor. Sin internet funciona igual; solo cambia la tipografía.
+
+En cada paso, debajo del diagrama se explica la línea que se ejecutó. En las condiciones se ve cada parte en V/F, y cuándo la segunda parte de un `y` no se evalúa:
+
+<p align="center"><img src="docs/cortocircuito.png" width="640" alt="Eliminación en lista simple: p llegó a nil y la segunda parte de la condición no se evalúa"></p>
 
 ## Estructura del proyecto
 
@@ -49,10 +53,12 @@ js/
   interfaz.js               pestañas, paneles, controles; arranca todo
 test/
   probar-algoritmos.js      pruebas de los 6 algoritmos con Node.js
-docs/captura.png            imagen del README
+  probar-interfaz.js        pruebas de la página en Chromium (Playwright)
+docs/                       imágenes del README
+package.json                solo para las pruebas de la interfaz
 ```
 
-Son scripts comunes, sin módulos ni dependencias, para que `index.html` se pueda abrir con doble clic (los módulos ES no cargan desde `file://`). Todos comparten un único objeto global, `Listas`:
+Son scripts comunes, sin módulos ni dependencias, para que `index.html` se pueda abrir con doble clic (los módulos ES no cargan desde `file://`). `package.json` existe solo para instalar Playwright y correr las pruebas de la interfaz: la página no lo usa. Todos comparten un único objeto global, `Listas`:
 
 | Objeto                | Archivo                | Qué tiene                                                    |
 |-----------------------|------------------------|--------------------------------------------------------------|
@@ -62,6 +68,16 @@ Son scripts comunes, sin módulos ni dependencias, para que `index.html` se pued
 | `Listas.diagrama`     | `diagrama.js`          | `iniciar`, `configurar`, `mostrar`                           |
 
 ### Cómo funciona
+
+```mermaid
+flowchart LR
+    I["interfaz.js<br/>lista, valor y controles"] -- "buildRun(clave, lista, valor)" --> M["motor.js<br/>memoria simulada"]
+    M -- "ejecuta run()" --> A["js/algoritmos/*.js<br/>un generador por algoritmo"]
+    A -- "yield por cada línea" --> M
+    M -- "una foto del estado por paso" --> P[("pasos")]
+    P --> I
+    P --> D["diagrama.js<br/>SVG animado"]
+```
 
 1. `buildRun(clave, lista, valor)` arma la lista inicial en una memoria simulada y ejecuta el algoritmo.
 2. Cada algoritmo tiene un `run()` escrito como **generador**. Ejecuta el algoritmo de verdad sobre el motor (`set`, `setF`, `nuevo`, `dispose`) y hace `yield` una vez por línea de pseudocódigo, con el texto de la explicación.
@@ -80,11 +96,25 @@ Los punteros se representan así: `null` es `nil`, `undefined` es basura sin ini
 
 ## Pruebas
 
+**Algoritmos** (solo Node.js, sin instalar nada):
+
 ```bash
-node test/probar-algoritmos.js
+node test/probar-algoritmos.js          # o con otra semilla: node test/probar-algoritmos.js 42
 ```
 
-Corre todos los casos de ejemplo y 400 listas al azar por algoritmo. GitHub Actions las corre en cada push. Compara el resultado con lo esperado: la lista ordenada con el valor insertado, o sin el valor eliminado. En la lista doble también verifica el recorrido hacia atrás, y en la circular que el último vuelva a `prim`.
+Corre los 30 casos de ejemplo y 400 listas al azar por algoritmo, y compara el resultado con lo esperado: la lista ordenada con el valor insertado, o sin el valor eliminado. En la lista doble también verifica el recorrido hacia atrás, y en la circular que el último vuelva a `prim`. Además revisa la **memoria** al terminar: que no quede ningún nodo reservado fuera de la lista sin liberar, que la inserción reserve un solo nodo y que la eliminación libere exactamente el nodo que sacó. Las listas al azar salen de una semilla fija, así que si algo falla se puede repetir.
+
+**Interfaz** (en Chromium, con [Playwright](https://playwright.dev/)):
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:interfaz
+```
+
+Abre `index.html` desde el disco, sin internet, y recorre los 6 algoritmos y todos sus ejemplos hasta el último paso. También prueba el teclado, la reproducción automática, la predicción del caso, los avisos de las entradas y el `#hash` de la URL, y falla si la página tira algún error de JavaScript (25 pruebas).
+
+GitHub Actions corre las dos en cada push y PR (los algoritmos con Node 22 y 26). Al publicar una versión, prueba también la página del zip que se sube a la release.
 
 ## Sobre el pseudocódigo
 
@@ -97,9 +127,16 @@ Se usa el pseudocódigo del apunte de la materia con algunas correcciones, marca
 
 Para que todos se lean igual, se usa la notación `*p.campo`, el campo `dato` (en el apunte: `Nombre`, `Apellido`, `Edad`) y la variable `valor`.
 
+## Límites
+
+- Es una herramienta para estudiar seis algoritmos concretos, no un editor de listas: hasta 7 nodos (para que entren en pantalla) y valores enteros. La inserción supone que la lista ya está ordenada, y si no lo está la ordena y avisa.
+- Las direcciones de memoria (`0x1A40`…) son inventadas: sirven para ver que `p` y `prim` apuntan al mismo nodo.
+- El pseudocódigo es el de la cátedra con correcciones (marcadas con ✎). Si en tu curso lo escriben distinto, las ideas son las mismas, pero las líneas pueden no coincidir.
+- Está pensada para pantallas de compu. En el celular se puede usar, pero el diagrama es más ancho que la pantalla y hay que deslizarlo de costado.
+
 ## Contribuir
 
-Issues y pull requests son bienvenidos: más algoritmos (lista con cabecera, pilas, colas), mejoras visuales, correcciones en las explicaciones. Antes de mandar un cambio en un algoritmo, corré `node test/probar-algoritmos.js`.
+Issues y pull requests son bienvenidos: más algoritmos (lista con cabecera, pilas, colas), mejoras visuales, correcciones en las explicaciones. Antes de mandar un cambio en un algoritmo, corré `node test/probar-algoritmos.js`; si tocás la página, también `npm run test:interfaz`.
 
 ## Autor y licencia
 
