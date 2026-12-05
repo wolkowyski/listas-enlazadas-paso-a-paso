@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Armar el zip
+        run: |
+          mkdir -p dist/listas-enlazadas-paso-a-paso
+          cp -r index.html css js LICENSE README.md dist/listas-enlazadas-paso-a-paso/
+          cd dist
+          zip -qr listas-enlazadas-paso-a-paso.zip listas-enlazadas-paso-a-paso
+          sha256sum listas-enlazadas-paso-a-paso.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Probar la página del zip
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          mkdir /tmp/zip && unzip -q dist/listas-enlazadas-paso-a-paso.zip -d /tmp/zip
+          node test/probar-algoritmos.js
+          PAGINA=/tmp/zip/listas-enlazadas-paso-a-paso/index.html npm run test:interfaz
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: |
+            dist/listas-enlazadas-paso-a-paso.zip
+            dist/SHA256SUMS.txt
