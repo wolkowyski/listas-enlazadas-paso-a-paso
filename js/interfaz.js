@@ -59,8 +59,9 @@ function setupAlgo() {
 
 function parseList() {
   const raw = $('#list').value.split(/[,;\s]+/).filter(Boolean);
-  let nums = raw.map(Number).filter(Number.isFinite).map(v => Math.round(v)), warn = '';
+  let nums = raw.map(Number).filter(Number.isFinite), warn = '';
   if (nums.length !== raw.length) warn = 'Se ignoraron valores que no son números. ';
+  if (nums.some(v => !Number.isInteger(v))) { nums = nums.map(v => Math.round(v)); warn += 'Se redondearon los valores con decimales. '; }
   if (nums.length > 7) { nums = nums.slice(0, 7); warn += 'Se usan los primeros 7 valores para que entre en pantalla. '; }
   if (ALGOS[KEY].op === 'ins') {
     const s = [...nums].sort((a, b) => a - b);
@@ -73,9 +74,12 @@ function parseList() {
 function rebuild() {
   stop();
   const { nums, warn } = parseList();
-  let v = Math.round(Number($('#val').value));
-  if (!Number.isFinite(v)) v = 0;
-  $('#warn').textContent = warn;
+  // Un campo vacío o que no es un número no se toma como 0 sin avisar.
+  const txt = $('#val').value.trim();
+  let v = txt === '' ? NaN : Number(txt), aviso = '';
+  if (!Number.isFinite(v)) { v = 0; aviso = 'Falta el valor: se usa 0. '; }
+  else if (!Number.isInteger(v)) { v = Math.round(v); aviso = `El valor se redondeó a ${v}. `; }
+  $('#warn').textContent = aviso + warn;
   RUN = buildRun(KEY, nums, v); guess = null;
   L.diagrama.configurar(RUN);
   $('#scrub').max = RUN.steps.length - 1;
@@ -133,7 +137,8 @@ function play() {
   if (timer) { stop(); return; }
   if (cur === RUN.steps.length - 1) go(0, false);
   $('#bPlay').textContent = 'Pausa';
-  const tick = () => { if (cur >= RUN.steps.length - 1) { stop(); return; } go(cur + 1); timer = setTimeout(tick, +$('#speed').value); };
+  // Se detiene apenas muestra el último paso (antes el botón seguía en Pausa un intervalo más).
+  const tick = () => { go(cur + 1); if (cur >= RUN.steps.length - 1) { stop(); return; } timer = setTimeout(tick, +$('#speed').value); };
   timer = setTimeout(tick, 250);
 }
 

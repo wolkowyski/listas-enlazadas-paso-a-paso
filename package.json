@@ -1,0 +1,18 @@
+{
+  "name": "listas-enlazadas-paso-a-paso",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador interactivo de listas enlazadas (simple, doble y circular) paso a paso",
+  "author": "WOLKOWYSKI, Braian Leonel",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/probar-algoritmos.js",
+    "test:interfaz": "node test/probar-interfaz.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
