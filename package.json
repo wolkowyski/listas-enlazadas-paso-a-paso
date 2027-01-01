@@ -10,7 +10,7 @@
     "test:interfaz": "node test/probar-interfaz.js"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
+    "playwright": "1.66.1"
   },
   "engines": {
     "node": ">=22"
